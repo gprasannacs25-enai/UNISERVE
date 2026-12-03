@@ -5,6 +5,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Reserve a port unique to UniServe so another Vite project cannot make
+    // the browser silently show the wrong app on the expected URL.
+    port: 5174,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
@@ -13,6 +17,8 @@ export default defineConfig({
     },
   },
   preview: {
+    port: 4174,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

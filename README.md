@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173/.
+Open http://localhost:5174/. UniServe reserves this port so it stays distinct from the parent `FSD-Lab` Vite project. If port 5174 is already in use, UniServe now reports the conflict instead of switching to another port and risking confusion.
 
 ## Offline demo accounts (password: `demo123`)
 
