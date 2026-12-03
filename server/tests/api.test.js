@@ -34,7 +34,7 @@ const api = async (path, { method = 'GET', token, body, isFormData = false } = {
 };
 
 test.before(async () => {
-  mongod = await MongoMemoryServer.create();
+  mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 30000 } });
   await mongoose.connect(mongod.getUri('uniserve_test'));
   await seedDemoData();
 
