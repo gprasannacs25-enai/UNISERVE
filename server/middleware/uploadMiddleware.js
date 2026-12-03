@@ -3,7 +3,9 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 
-const uploadDirectory = path.join(__dirname, '..', 'uploads');
+const uploadDirectory = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(__dirname, '..', 'uploads');
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
 const allowedTypes = {

@@ -1,7 +1,7 @@
 // UniServe Central REST API Client
 // Connects the React frontend to the Node.js/Express backend on port 5000.
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
 
 const getHeaders = () => {
   const token = localStorage.getItem('us_token');
@@ -15,7 +15,7 @@ export const api = {
   // Check if backend is alive
   async healthCheck() {
     try {
-      const res = await fetch('http://localhost:5000/', { signal: AbortSignal.timeout(1500) });
+      const res = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(3000) });
       return res.ok;
     } catch {
       return false;

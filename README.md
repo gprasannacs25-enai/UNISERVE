@@ -2,16 +2,26 @@
 
 One platform for campus services at BMS College of Engineering, built with React + Vite and an Express + MongoDB API.
 
-## Run
+## Run locally
 
-Start the backend first (see [Running the backend](#running-the-backend)), then run the frontend from the project root:
+Run the backend and frontend in separate terminals. The `uniserve` folder is the project root; do not run these commands from its parent `FSD-Lab` folder.
 
-```
+Backend terminal:
+
+```powershell
+cd server
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173/
+Frontend terminal, from the `uniserve` project root:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/.
 
 ## Offline demo accounts (password: `demo123`)
 
@@ -28,6 +38,14 @@ These localStorage accounts are used only when the backend is unavailable.
 The project has a React + Vite frontend and an Express + MongoDB backend. The frontend integrates JWT authentication, service requests, UniHelp, availability, and in-app notifications through the API.
 
 Implemented request workflows include student submission and tracking, service validation, staff status updates and remarks, admin department reassignment and staff assignment, and role-scoped request access. Document requests require a PDF, JPG, or PNG attachment (maximum 5 MB); the backend stores files on local disk and keeps attachment metadata on the existing request record.
+
+## Production deployment
+
+Deploy the frontend and API as separate services (or configure a same-origin proxy). Build the frontend with `VITE_API_URL` set to the public API base ending in `/api` (for example, `https://api.example.com/api`). Configure the API service with `MONGO_URI` for a reachable MongoDB database, a private random `JWT_SECRET` of at least 32 characters, `CLIENT_URL` set to the deployed frontend origin, and the hosting platform's `PORT`. Install and start the API from `server/` with `npm ci` and `npm start`; build the frontend from the project root with `npm ci` and `npm run build`, serving the generated `dist/` directory with SPA fallback routing.
+
+Set `UPLOAD_DIR` to a persistent mounted directory on the API host, or replace local disk uploads with object storage before using document uploads in production. Keep `.env` files and secret values out of GitHub. The MongoDB host must allow connections from the API host.
+
+MongoDB is updated when account or request API operations write documents. Adding `cluster` and `section` to the schema does not populate old records automatically; the supplied class roster has not been bulk-imported.
 
 ## Known limitations
 
