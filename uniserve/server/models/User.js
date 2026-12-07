@@ -34,7 +34,9 @@ const userSchema = new mongoose.Schema({
   usn: {
     type: String,
     uppercase: true,
-    sparse: true
+    trim: true,
+    sparse: true,
+    unique: true
   },
 
   branch: {
@@ -43,6 +45,16 @@ const userSchema = new mongoose.Schema({
 
   sem: {
     type: Number
+  },
+
+  cluster: {
+    type: String,
+    trim: true
+  },
+
+  section: {
+    type: String,
+    trim: true
   },
 
   // Staff and department information

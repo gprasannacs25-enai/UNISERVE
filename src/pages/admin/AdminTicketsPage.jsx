@@ -1,20 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  Search, 
-  ShieldAlert, 
-  Filter, 
-  RefreshCw, 
-  Clock, 
-  CheckCircle2, 
-  AlertTriangle 
-} from 'lucide-react';
+import { Search, RefreshCw } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { StatusBadge, PriorityBadge } from '../../components/common/StatusBadge';
 import { SlaIndicator } from '../../components/common/SlaIndicator';
 import { Modal } from '../../components/common/Modal';
 
 export const AdminTicketsPage = () => {
-  const { requests, staffList, isRequestOverdue, reassignRequest } = useApp();
+  const { requests, staffList, reassignRequest } = useApp();
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [reassignModalTicket, setReassignModalTicket] = useState(null);
@@ -25,6 +17,7 @@ export const AdminTicketsPage = () => {
       req.ticketNumber.toLowerCase().includes(search.toLowerCase()) ||
       req.title.toLowerCase().includes(search.toLowerCase()) ||
       req.studentName.toLowerCase().includes(search.toLowerCase()) ||
+      req.studentId.toLowerCase().includes(search.toLowerCase()) ||
       req.assignedStaff.toLowerCase().includes(search.toLowerCase());
 
     if (deptFilter === 'All') return matchesSearch;
@@ -43,24 +36,24 @@ export const AdminTicketsPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-          Campus SLA & Ticket Registry
+        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
+          BMSCE Campus Ticket Registry
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Full centralized audit of every student service request, approval state, and SLA compliance.
+        <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+          Complete audit registry of all requests filed across PJ Block, Hostels, CCF, and Department HODs.
         </p>
       </div>
 
       {/* Filter and Search */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="bg-white p-3 rounded-xl border border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative w-full sm:w-72">
+          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search tickets, staff, students..."
+            placeholder="Search USN, ticket #, or faculty..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 text-xs focus:ring-1 focus:ring-zinc-900"
           />
         </div>
 
@@ -68,44 +61,44 @@ export const AdminTicketsPage = () => {
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="w-full sm:w-auto px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-indigo-500"
+            className="w-full sm:w-auto px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium focus:ring-1 focus:ring-zinc-900"
           >
-            <option value="All">All Departments</option>
-            <option value="Academic Office">Academic Office</option>
-            <option value="Hostel & Estate Office">Hostel & Estate Office</option>
-            <option value="Computer Science Dept">Computer Science Dept</option>
-            <option value="Central Admin">Central Admin</option>
-            <option value="IT Helpdesk">IT Helpdesk</option>
+            <option value="All">All BMSCE Offices</option>
+            <option value="Academic Office (PJ Block)">Academic Office (PJ Block)</option>
+            <option value="BMSCE Hostels Office">BMSCE Hostels Office</option>
+            <option value="Dept of Computer Science & Engineering">Dept of Computer Science</option>
+            <option value="Central Computing Facility (CCF)">Central Computing Facility (CCF)</option>
+            <option value="Proctorial Cell & Grievance Committee">Proctorial Cell</option>
           </select>
         </div>
       </div>
 
       {/* Registry Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="divide-y divide-slate-100">
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+        <div className="divide-y divide-zinc-100">
           {filteredTickets.map((ticket) => (
-            <div key={ticket.id} className="p-4 sm:p-5 hover:bg-slate-50 transition-colors">
+            <div key={ticket.id} className="p-4 hover:bg-zinc-50 transition-colors">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                    <span className="font-mono text-[11px] font-bold text-zinc-800 bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-200">
                       {ticket.ticketNumber}
                     </span>
                     <PriorityBadge priority={ticket.priority} />
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="text-xs font-semibold text-zinc-900">
                       {ticket.title}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-500 line-clamp-1">
-                    Student: <strong>{ticket.studentName}</strong> | Reason: {ticket.description}
+                  <p className="text-xs text-zinc-500 line-clamp-1">
+                    Student: <strong>{ticket.studentName}</strong> (USN: {ticket.studentId}) | Statement: {ticket.description}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between lg:justify-end gap-4 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                <div className="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-zinc-100">
                   <div className="text-left lg:text-right">
-                    <div className="text-xs font-bold text-slate-700">{ticket.department}</div>
-                    <div className="text-[11px] text-slate-400">Assigned: {ticket.assignedStaff}</div>
+                    <div className="text-xs font-medium text-zinc-700">{ticket.department}</div>
+                    <div className="text-[10px] text-zinc-400">Assigned: {ticket.assignedStaff}</div>
                   </div>
 
                   <SlaIndicator submittedAt={ticket.submittedAt} slaHours={ticket.slaHours} status={ticket.status} />
@@ -113,10 +106,10 @@ export const AdminTicketsPage = () => {
 
                   <button
                     onClick={() => setReassignModalTicket(ticket)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                    className="p-1 rounded text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
                     title="Reassign ticket"
                   >
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -132,23 +125,23 @@ export const AdminTicketsPage = () => {
           onClose={() => setReassignModalTicket(null)}
           title={`Reassign Ticket: ${reassignModalTicket.ticketNumber}`}
         >
-          <form onSubmit={handleReassignSubmit} className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-slate-50 text-xs text-slate-700">
-              <div><strong className="text-slate-900">Subject:</strong> {reassignModalTicket.title}</div>
-              <div><strong className="text-slate-900">Current Assignee:</strong> {reassignModalTicket.assignedStaff} ({reassignModalTicket.department})</div>
+          <form onSubmit={handleReassignSubmit} className="space-y-3 text-xs">
+            <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-700">
+              <div><strong className="text-zinc-900">Subject:</strong> {reassignModalTicket.title}</div>
+              <div><strong className="text-zinc-900">Current Assignee:</strong> {reassignModalTicket.assignedStaff}</div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                Select New In-Charge Staff / Department
+              <label className="block text-[11px] font-semibold text-zinc-700 uppercase mb-1">
+                Select New BMSCE Faculty In-Charge
               </label>
               <select
                 required
                 value={selectedStaff}
                 onChange={(e) => setSelectedStaff(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-1.5 rounded-lg border border-zinc-200 text-xs focus:ring-1 focus:ring-zinc-900"
               >
-                <option value="">-- Choose Staff Member --</option>
+                <option value="">-- Choose Faculty Member --</option>
                 {staffList.map((s) => (
                   <option key={s.id} value={s.name}>
                     {s.name} — {s.department} ({s.roleTitle})
@@ -157,17 +150,17 @@ export const AdminTicketsPage = () => {
               </select>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
               <button
                 type="button"
                 onClick={() => setReassignModalTicket(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-xs"
+                className="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs"
               >
                 Confirm Reassignment
               </button>

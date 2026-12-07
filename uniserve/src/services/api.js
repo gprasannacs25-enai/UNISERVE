@@ -1,109 +1,311 @@
 // UniServe Central REST API Client
-// Connects the React frontend to the Node.js/Express backend on port 5000.
+// Connects the React frontend to the Node.js/Express backend.
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'http://localhost:5000/api')).replace(/\/+$/, '');
 
-const getHeaders = () => {
+const getHeaders = (json = true) => {
   const token = localStorage.getItem('us_token');
   return {
-    'Content-Type': 'application/json',
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+};
+
+const request = async (endpoint, { method = 'GET', body, isFormData = false, signal } = {}) => {
+  const res = await fetch(`${API_URL}${endpoint}`, {
+    method,
+    headers: getHeaders(!isFormData),
+    ...(body !== undefined ? { body: isFormData ? body : JSON.stringify(body) } : {}),
+    ...(signal ? { signal } : {}),
+  });
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    const error = new Error(errData.message || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+
+  return res.json();
 };
 
 export const api = {
   // Check if backend is alive
   async healthCheck() {
     try {
-      const res = await fetch('http://localhost:5000/', { signal: AbortSignal.timeout(1500) });
-      return res.ok;
+      const data = await request('/health', { signal: AbortSignal.timeout(2000) });
+      return Boolean(data?.ok);
     } catch {
       return false;
     }
   },
 
-  // Authentication
-  async login(identifier, password) {
-    const res = await fetch(`${API_URL}/auth/login`, {
+  // Authentication & Profile
+  login(identifier, password) {
+    return request('/auth/login', {
       method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ email: identifier, password }),
+      body: { email: identifier, password },
     });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const error = new Error(errData.message || 'Login failed');
-      error.status = res.status;
-      throw error;
-    }
-    return res.json();
   },
 
-  async register(data) {
-    const res = await fetch(`${API_URL}/auth/register`, {
+  register(data) {
+    return request('/auth/register', {
       method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
+      body: data,
     });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const error = new Error(errData.message || 'Registration failed');
-      error.status = res.status;
-      throw error;
-    }
-    return res.json();
   },
 
-  async getMe() {
-    const res = await fetch(`${API_URL}/auth/me`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch user session');
-    return res.json();
+  getMe() {
+    return request('/auth/me');
+  },
+
+  updateStudentProfile(data) {
+    return request('/auth/profile', {
+      method: 'PATCH',
+      body: data,
+    });
+  },
+
+  changePassword(data) {
+    return request('/auth/password', {
+      method: 'PATCH',
+      body: data,
+    });
+  },
+
+  // Admin Users & Reports
+  getAdminUsers(params = {}) {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== 'all')
+    ).toString();
+    return request(`/admin/users${qs ? `?${qs}` : ''}`);
+  },
+
+  createAdminAccount(data) {
+    return request('/admin/users', {
+      method: 'POST',
+      body: data,
+    });
+  },
+
+  updateAdminUser(id, data) {
+    return request(`/admin/users/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: data,
+    });
+  },
+
+  toggleAdminUserStatus(id, isActive) {
+    return request(`/admin/users/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: { isActive },
+    });
+  },
+
+  resetAdminUserPassword(id, newPassword) {
+    return request(`/admin/users/${encodeURIComponent(id)}/password`, {
+      method: 'PATCH',
+      body: { newPassword },
+    });
+  },
+
+  getAdminReports() {
+    return request('/admin/reports');
+  },
+
+  async getStaff() {
+    const data = await request('/admin/users?role=staff');
+    return (data.users || []).filter((account) => account.role === 'staff');
+  },
+
+  // Departments
+  getDepartments() {
+    return request('/departments');
+  },
+
+  createDepartment(data) {
+    return request('/departments', {
+      method: 'POST',
+      body: data,
+    });
+  },
+
+  updateDepartment(id, data) {
+    return request(`/departments/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: data,
+    });
   },
 
   // Service Requests
-  async getRequests() {
-    const res = await fetch(`${API_URL}/requests`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to load requests');
-    return res.json();
+  getRequests(user) {
+    const endpoint = user?.role === 'student'
+      ? `/requests/student/${user.id || 'me'}`
+      : '/requests';
+    return request(endpoint);
   },
 
-  async createRequest(data) {
-    const res = await fetch(`${API_URL}/requests`, {
+  getRequestById(id) {
+    return request(`/requests/${encodeURIComponent(id)}`);
+  },
+
+  createRequest(data) {
+    const body = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        body.append(key === 'file' ? 'attachment' : key, value);
+      }
+    });
+    return request('/requests', {
       method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
+      body,
+      isFormData: true,
+    });
+  },
+
+  async downloadRequestAttachment(id) {
+    const token = localStorage.getItem('us_token');
+    const res = await fetch(`${API_URL}/requests/${encodeURIComponent(id)}/attachment`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to submit request');
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || 'Failed to download attachment');
     }
-    return res.json();
+    return res.blob();
   },
 
-  async updateRequestStatus(id, { status, comment }) {
-    const res = await fetch(`${API_URL}/requests/${id}/status`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify({ status, comment }),
+  updateRequest(id, payload) {
+    return request(`/requests/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: payload,
     });
-    if (!res.ok) throw new Error('Failed to update request status');
-    return res.json();
+  },
+
+  // UniHelp
+  getPosts() {
+    return request('/posts');
+  },
+
+  createPost(data) {
+    return request('/posts', {
+      method: 'POST',
+      body: data,
+    });
+  },
+
+  votePost(id) {
+    return request(`/posts/${encodeURIComponent(id)}/vote`, {
+      method: 'PATCH',
+    });
+  },
+
+  addAnswer(id, text) {
+    return request(`/posts/${encodeURIComponent(id)}/answers`, {
+      method: 'POST',
+      body: { text },
+    });
+  },
+
+  voteAnswer(postId, answerId) {
+    return request(`/posts/${encodeURIComponent(postId)}/answers/${encodeURIComponent(answerId)}/vote`, {
+      method: 'PATCH',
+    });
+  },
+
+  acceptAnswer(postId, answerId) {
+    return request(`/posts/${encodeURIComponent(postId)}/answers/${encodeURIComponent(answerId)}/accept`, {
+      method: 'PATCH',
+    });
+  },
+
+  reportPost(id, reason) {
+    return request(`/posts/${encodeURIComponent(id)}/report`, {
+      method: 'POST',
+      body: { reason },
+    });
+  },
+
+  deletePost(id) {
+    return request(`/posts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Notifications
+  getNotifications() {
+    return request('/notifications');
+  },
+
+  markAllNotificationsRead() {
+    return request('/notifications/read-all', {
+      method: 'PATCH',
+    });
+  },
+
+  markNotificationRead(id) {
+    return request(`/notifications/${encodeURIComponent(id)}/read`, {
+      method: 'PATCH',
+    });
+  },
+
+  deleteNotification(id) {
+    return request(`/notifications/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  clearReadNotifications() {
+    return request('/notifications', {
+      method: 'DELETE',
+    });
   },
 
   // Office Availability
-  async getAvailability() {
-    const res = await fetch(`${API_URL}/availability`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch availability');
-    return res.json();
+  getAvailability() {
+    return request('/availability');
   },
 
-  async updateAvailability(id, patch) {
-    const res = await fetch(`${API_URL}/availability/${id}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(patch),
+  createAvailabilityOffice(data) {
+    return request('/availability', {
+      method: 'POST',
+      body: data,
     });
-    if (!res.ok) throw new Error('Failed to update office availability');
-    return res.json();
+  },
+
+  updateAvailability(id, patch) {
+    return request(`/availability/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: patch,
+    });
+  },
+
+  toggleOfficeWatch(id) {
+    return request(`/availability/${encodeURIComponent(id)}/watch`, {
+      method: 'PATCH',
+    });
+  },
+
+  // Appointments
+  getAppointments(params = {}) {
+    const qs = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== 'All')
+    ).toString();
+    return request(`/appointments${qs ? `?${qs}` : ''}`);
+  },
+
+  createAppointment(data) {
+    return request('/appointments', {
+      method: 'POST',
+      body: data,
+    });
+  },
+
+  updateAppointment(id, data) {
+    return request(`/appointments/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: data,
+    });
   },
 };
 

@@ -2,26 +2,23 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
-  FileText, 
   ListChecks, 
   UserCheck, 
-  MessageSquareHeart, 
+  MessageSquare, 
   ShieldAlert, 
   Inbox, 
-  Sliders, 
-  Building,
-  HelpCircle,
   Clock,
-  CheckCircle,
-  FileBadge
+  FileBadge,
+  Building2,
+  ExternalLink
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const Sidebar = ({ isOpen, onClose }) => {
-  const { currentRole, requests, staffList } = useApp();
+  const { currentRole, requests, campusInfo } = useApp();
 
   const studentPendingCount = requests.filter(r => r.status !== 'Resolved' && r.status !== 'Rejected').length;
-  const staffAssignedCount = requests.filter(r => r.department === 'Academic Office' && r.status !== 'Resolved').length;
+  const staffAssignedCount = requests.filter(r => r.department.includes('Academic') && r.status !== 'Resolved').length;
   const overdueCount = requests.filter(r => {
     if (r.status === 'Resolved' || r.status === 'Rejected') return false;
     const submitted = new Date(r.submittedAt).getTime();
@@ -31,22 +28,22 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
   const studentLinks = [
     { to: '/', label: 'Overview', icon: LayoutDashboard, exact: true },
-    { to: '/student/services', label: 'Service Catalog', icon: FileBadge },
+    { to: '/student/services', label: 'BMSCE Services', icon: FileBadge },
     { to: '/student/my-requests', label: 'My Requests', icon: ListChecks, badge: studentPendingCount },
-    { to: '/student/availability', label: 'Staff Availability', icon: UserCheck },
-    { to: '/student/unihelp', label: 'UniHelp Q&A', icon: MessageSquareHeart },
+    { to: '/student/availability', label: 'Dean & Faculty Status', icon: UserCheck },
+    { to: '/student/unihelp', label: 'UniHelp Forum', icon: MessageSquare },
   ];
 
   const staffLinks = [
-    { to: '/', label: 'Staff Queue', icon: Inbox, exact: true, badge: staffAssignedCount },
-    { to: '/staff/availability', label: 'My Office Status', icon: Clock },
-    { to: '/student/unihelp', label: 'Campus UniHelp', icon: MessageSquareHeart },
+    { to: '/', label: 'Academic Queue', icon: Inbox, exact: true, badge: staffAssignedCount },
+    { to: '/staff/availability', label: 'My Presence Status', icon: Clock },
+    { to: '/student/unihelp', label: 'Campus UniHelp', icon: MessageSquare },
   ];
 
   const adminLinks = [
-    { to: '/', label: 'Admin Command', icon: LayoutDashboard, exact: true },
-    { to: '/admin/tickets', label: 'SLA & Ticket Monitor', icon: ShieldAlert, badge: overdueCount, badgeColor: 'bg-rose-500' },
-    { to: '/admin/directory', label: 'Staff & Deans', icon: Building },
+    { to: '/', label: 'Command Overview', icon: LayoutDashboard, exact: true },
+    { to: '/admin/tickets', label: 'All Tickets & SLA', icon: ShieldAlert, badge: overdueCount, badgeColor: 'bg-rose-500' },
+    { to: '/admin/directory', label: 'Deans & Depts', icon: Building2 },
   ];
 
   let links = studentLinks;
@@ -55,39 +52,37 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* Mobile backdrop */}
       {isOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-zinc-900/30 lg:hidden backdrop-blur-xs"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar aside */}
       <aside
-        className={`fixed top-16 bottom-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 p-4 transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-14 bottom-0 left-0 z-40 w-60 bg-white border-r border-zinc-200 p-3 transition-transform duration-150 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full justify-between">
           <div>
-            {/* Context Badge */}
-            <div className="px-3 py-2.5 mb-4 rounded-xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400 block mb-0.5">
-                Active Perspective
+            {/* Minimalist Campus Badge */}
+            <div className="px-3 py-2 mb-3 rounded-lg bg-zinc-50 border border-zinc-200/80">
+              <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                BMSCE Campus Portal
               </span>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800 capitalize">
-                  {currentRole === 'student' && '🎓 Student Portal'}
-                  {currentRole === 'staff' && '🏛️ Academic Staff & Dean'}
-                  {currentRole === 'admin' && '⚙️ Campus Controller'}
+              <div className="flex items-center justify-between mt-0.5">
+                <span className="text-xs font-semibold text-zinc-800">
+                  {currentRole === 'student' && 'Student Portal'}
+                  {currentRole === 'staff' && 'Faculty & Dean Portal'}
+                  {currentRole === 'admin' && 'Central Administration'}
                 </span>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               </div>
             </div>
 
             {/* Nav Menu */}
-            <nav className="space-y-1">
+            <nav className="space-y-0.5">
               {links.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -99,23 +94,23 @@ export const Sidebar = ({ isOpen, onClose }) => {
                       if (window.innerWidth < 1024) onClose();
                     }}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                      `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                         isActive
-                          ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                          ? 'bg-zinc-900 text-white font-semibold'
+                          : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70'
                       }`
                     }
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <Icon className="w-4 h-4" />
                       <span>{link.label}</span>
                     </div>
                     {link.badge !== undefined && link.badge > 0 && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
                           link.badgeColor 
                             ? `${link.badgeColor} text-white` 
-                            : 'bg-indigo-100 text-indigo-700'
+                            : 'bg-zinc-200 text-zinc-800'
                         }`}
                       >
                         {link.badge}
@@ -127,18 +122,11 @@ export const Sidebar = ({ isOpen, onClose }) => {
             </nav>
           </div>
 
-          {/* Quick Help Card */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50/60 border border-indigo-100 text-xs">
-            <div className="flex items-center gap-2 mb-1.5 font-bold text-indigo-900">
-              <HelpCircle className="w-4 h-4 text-indigo-600" />
-              <span>Campus Hotline</span>
-            </div>
-            <p className="text-slate-600 text-[11px] leading-relaxed mb-2">
-              For emergency gate issues or medical assistance, contact the Security Cell.
-            </p>
-            <div className="font-semibold text-indigo-700 text-xs">
-              📞 Ext: 4400 / 4401
-            </div>
+          {/* Minimalist Campus Helpline Footer */}
+          <div className="p-3 rounded-xl border border-zinc-200 bg-zinc-50/50 text-[11px] text-zinc-500 space-y-1">
+            <div className="font-semibold text-zinc-800">BMSCE Basavanagudi</div>
+            <div className="text-[10px]">Security Control: Ext. 2000</div>
+            <div className="text-[10px]">Academic Office: PJ Block 2nd Fl.</div>
           </div>
         </div>
       </aside>

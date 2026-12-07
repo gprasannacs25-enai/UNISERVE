@@ -2,19 +2,18 @@ import React, { useState } from 'react';
 import { 
   Building2, 
   Bell, 
-  UserCheck, 
   GraduationCap, 
   Briefcase, 
   ShieldCheck, 
   Check, 
   ChevronDown,
   Menu,
-  X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const Navbar = ({ onToggleSidebar }) => {
   const { 
+    campusInfo,
     currentRole, 
     setCurrentRole, 
     currentUser, 
@@ -28,74 +27,71 @@ export const Navbar = ({ onToggleSidebar }) => {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const roles = [
-    { id: 'student', label: 'Student View', icon: GraduationCap, desc: 'Submit & Track Requests' },
-    { id: 'staff', label: 'Staff / Dean View', icon: Briefcase, desc: 'Process & Update Availability' },
-    { id: 'admin', label: 'Administrator', icon: ShieldCheck, desc: 'Oversee All & Reassign' },
+    { id: 'student', label: 'BMSCE Student', icon: GraduationCap, desc: 'Aarav Sharma (1BM22CS042)' },
+    { id: 'staff', label: 'Dean / Faculty View', icon: Briefcase, desc: 'Dr. B. Ravishankar (Dean Academics)' },
+    { id: 'admin', label: 'Central Administration', icon: ShieldCheck, desc: 'Principal & Registrar Office' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
       <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Left: Mobile hamburger & Logo */}
+        <div className="flex items-center justify-between h-14">
+          {/* Left: Mobile hamburger & Minimalist BMSCE Branding */}
           <div className="flex items-center gap-3">
             <button
               onClick={onToggleSidebar}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-hidden"
+              className="lg:hidden p-1.5 rounded-md text-zinc-600 hover:bg-zinc-100"
               aria-label="Toggle menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-100">
-                <Building2 className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-xs tracking-tight">
+                BMS
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-black text-xl tracking-tight bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 bg-clip-text text-transparent">
-                    UniServe
-                  </span>
-                  <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/60">
-                    Campus Hub
-                  </span>
-                </div>
-                <p className="hidden md:block text-[11px] text-slate-500 font-medium leading-none">
-                  One Platform. Every Campus Service.
-                </p>
+              <div className="flex items-baseline gap-2">
+                <span className="font-bold text-base tracking-tight text-zinc-900">
+                  UniServe
+                </span>
+                <span className="text-zinc-400 font-light text-sm">/</span>
+                <span className="text-xs font-semibold text-zinc-600 tracking-wide">
+                  BMSCE
+                </span>
+                <span className="hidden md:inline text-[11px] text-zinc-400 font-normal">
+                  Basavanagudi
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Center/Right: Role Switcher Demo Pill */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          {/* Right: Role Switcher & Notifications */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Minimalist Role Switcher */}
             <div className="relative">
               <button
                 onClick={() => setShowRoleMenu(!showRoleMenu)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-900 transition-all text-xs sm:text-sm font-semibold shadow-xs"
-                title="Switch role for demo and testing"
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50/60 hover:bg-zinc-100/80 text-zinc-800 text-xs font-medium transition-colors"
+                title="Switch demo persona"
               >
-                {currentRole === 'student' && <GraduationCap className="w-4 h-4 text-indigo-600" />}
-                {currentRole === 'staff' && <Briefcase className="w-4 h-4 text-indigo-600" />}
-                {currentRole === 'admin' && <ShieldCheck className="w-4 h-4 text-indigo-600" />}
+                {currentRole === 'student' && <GraduationCap className="w-3.5 h-3.5 text-zinc-700" />}
+                {currentRole === 'staff' && <Briefcase className="w-3.5 h-3.5 text-zinc-700" />}
+                {currentRole === 'admin' && <ShieldCheck className="w-3.5 h-3.5 text-zinc-700" />}
                 
-                <span className="capitalize hidden sm:inline">Role: {currentRole}</span>
-                <span className="capitalize sm:hidden">{currentRole}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden sm:inline capitalize">Role: {currentRole}</span>
+                <span className="sm:hidden capitalize">{currentRole}</span>
+                <ChevronDown className="w-3 h-3 text-zinc-400" />
               </button>
 
-              {/* Role Dropdown */}
+              {/* Dropdown */}
               {showRoleMenu && (
                 <div 
-                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-100"
+                  className="absolute right-0 mt-2 w-72 rounded-xl bg-white shadow-xl border border-zinc-200 p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
                   onClick={() => setShowRoleMenu(false)}
                 >
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                      Interactive Role Demo
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      Instantly switch perspective:
+                  <div className="px-2.5 py-1.5 border-b border-zinc-100 mb-1">
+                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                      Switch BMSCE Perspective
                     </p>
                   </div>
                   {roles.map((r) => {
@@ -105,22 +101,22 @@ export const Navbar = ({ onToggleSidebar }) => {
                       <button
                         key={r.id}
                         onClick={() => setCurrentRole(r.id)}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-sm ${
+                        className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors text-xs ${
                           isActive 
-                            ? 'bg-indigo-50 text-indigo-900 font-semibold' 
-                            : 'text-slate-700 hover:bg-slate-50'
+                            ? 'bg-zinc-900 text-white font-medium' 
+                            : 'text-zinc-700 hover:bg-zinc-50'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <div className={`p-1.5 rounded-lg ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                            <Icon className="w-4 h-4" />
-                          </div>
+                        <div className="flex items-center gap-2">
+                          <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-zinc-500'}`} />
                           <div>
-                            <div className="text-xs font-bold">{r.label}</div>
-                            <div className="text-[11px] text-slate-500">{r.desc}</div>
+                            <div className="font-semibold">{r.label}</div>
+                            <div className={`text-[10px] ${isActive ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                              {r.desc}
+                            </div>
                           </div>
                         </div>
-                        {isActive && <Check className="w-4 h-4 text-indigo-600" />}
+                        {isActive && <Check className="w-3.5 h-3.5 text-white" />}
                       </button>
                     );
                   })}
@@ -128,46 +124,43 @@ export const Navbar = ({ onToggleSidebar }) => {
               )}
             </div>
 
-            {/* Notifications Bell */}
+            {/* Notifications */}
             <div className="relative">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-hidden transition-colors"
+                className="relative p-1.5 rounded-lg text-zinc-600 hover:bg-zinc-100 transition-colors"
                 aria-label="View notifications"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white ring-2 ring-white">
-                    {unreadCount}
-                  </span>
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500" />
                 )}
               </button>
 
-              {/* Notification Popup */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-100 z-50 overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
-                    <span className="font-bold text-sm text-slate-800">Campus Alerts</span>
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-xl border border-zinc-200 z-50 overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-50 border-b border-zinc-100">
+                    <span className="font-semibold text-xs text-zinc-800">BMSCE Campus Alerts</span>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllNotificationsAsRead}
-                        className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                        className="text-[11px] font-medium text-zinc-600 hover:text-zinc-900"
                       >
                         Mark all as read
                       </button>
                     )}
                   </div>
-                  <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                  <div className="divide-y divide-zinc-100 max-h-72 overflow-y-auto">
                     {notifications.map((n) => (
                       <div
                         key={n.id}
-                        className={`p-3.5 hover:bg-slate-50 transition-colors ${!n.read ? 'bg-indigo-50/40' : ''}`}
+                        className={`p-3 hover:bg-zinc-50 transition-colors ${!n.read ? 'bg-zinc-50/70' : ''}`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-bold text-slate-800">{n.title}</p>
-                          <span className="text-[10px] text-slate-400 whitespace-nowrap">{n.time}</span>
+                          <p className="text-xs font-semibold text-zinc-800">{n.title}</p>
+                          <span className="text-[10px] text-zinc-400">{n.time}</span>
                         </div>
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{n.message}</p>
+                        <p className="text-[11px] text-zinc-600 mt-0.5 leading-relaxed">{n.message}</p>
                       </div>
                     ))}
                   </div>
@@ -175,17 +168,17 @@ export const Navbar = ({ onToggleSidebar }) => {
               )}
             </div>
 
-            {/* User Profile Tag */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs font-bold shadow-xs">
-                {currentUser?.avatar || 'US'}
+            {/* Minimalist Profile Pill */}
+            <div className="flex items-center gap-2 pl-2 border-l border-zinc-200">
+              <div className="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-300 text-zinc-800 flex items-center justify-center text-[11px] font-bold">
+                {currentUser?.avatar || 'BM'}
               </div>
               <div className="hidden lg:block text-left">
-                <div className="text-xs font-bold text-slate-800 leading-tight">
+                <div className="text-xs font-semibold text-zinc-900 leading-tight">
                   {currentUser?.name}
                 </div>
-                <div className="text-[11px] text-slate-500 leading-none">
-                  {currentUser?.department || 'Member'}
+                <div className="text-[10px] font-mono text-zinc-500 leading-none">
+                  {currentUser?.studentId || currentUser?.roleTitle || 'BMSCE Official'}
                 </div>
               </div>
             </div>

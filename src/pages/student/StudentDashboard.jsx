@@ -4,15 +4,11 @@ import {
   FileText, 
   Clock, 
   CheckCircle2, 
-  AlertCircle, 
   PlusCircle, 
   ArrowRight, 
   UserCheck, 
-  HelpCircle,
-  ShieldAlert,
-  Wrench,
-  FileBadge,
-  Sparkles
+  Building2,
+  CalendarCheck
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { StatusBadge, PriorityBadge } from '../../components/common/StatusBadge';
@@ -23,149 +19,129 @@ export const StudentDashboard = () => {
   const { currentUser, requests, staffList } = useApp();
   const [selectedRequest, setSelectedRequest] = useState(null);
 
-  // Student specific requests
   const myRequests = requests.filter(r => !r.isAnonymous || r.studentId === currentUser.studentId);
   const activeRequests = myRequests.filter(r => r.status !== 'Resolved' && r.status !== 'Rejected');
   const resolvedRequests = myRequests.filter(r => r.status === 'Resolved');
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-            UniServe Campus Operating System
+      {/* Minimalist BMSCE Header */}
+      <div className="p-6 rounded-2xl bg-white border border-zinc-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="font-mono text-xs font-bold text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded border border-zinc-200">
+                {currentUser?.studentId || '1BM22CS042'}
+              </span>
+              <span className="text-xs text-zinc-500">•</span>
+              <span className="text-xs text-zinc-600 font-medium">{currentUser?.department}</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+              Welcome, {currentUser?.name}
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-2xl leading-relaxed">
+              BMSCE UniServe portal connects you directly with PJ Block Academic Counter, HOD office, Hostels, and CCF without visiting in person.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Welcome back, {currentUser?.name}!
-          </h1>
-          <p className="mt-2 text-indigo-100 text-sm leading-relaxed">
-            Need a bonafide certificate, OD approval, or room repair? Submit once, track the timeline in real time, and skip the office queue.
-          </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               to="/student/services"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-indigo-950 font-bold text-xs sm:text-sm shadow-md hover:bg-indigo-50 transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs shadow-xs transition-colors"
             >
-              <PlusCircle className="w-4 h-4 text-indigo-600" />
-              Apply for a Service
+              <PlusCircle className="w-3.5 h-3.5" />
+              New Application
             </Link>
             <Link
               to="/student/availability"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-700/60 hover:bg-indigo-700/90 text-white font-semibold text-xs sm:text-sm border border-indigo-500/40 transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium text-xs border border-zinc-200 transition-colors"
             >
-              <UserCheck className="w-4 h-4 text-indigo-300" />
-              Check Staff Availability
+              <UserCheck className="w-3.5 h-3.5 text-zinc-500" />
+              PJ Block / Deans
             </Link>
           </div>
         </div>
-
-        {/* Subtle decorative background circles */}
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-indigo-500/10 blur-2xl" />
-        <div className="absolute right-32 -top-12 w-48 h-48 rounded-full bg-violet-500/10 blur-xl" />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Requests</span>
-            <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
-              <Clock className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900">{activeRequests.length}</span>
-            <span className="text-xs text-slate-500">In processing</span>
+      {/* Minimalist Stats Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white p-4 rounded-xl border border-zinc-200">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">Active Requests</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-zinc-900">{activeRequests.length}</span>
+            <span className="text-[11px] text-zinc-400">Processing</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Resolved</span>
-            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900">{resolvedRequests.length}</span>
-            <span className="text-xs text-slate-500">Completed</span>
+        <div className="bg-white p-4 rounded-xl border border-zinc-200">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">Resolved</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-emerald-700">{resolvedRequests.length}</span>
+            <span className="text-[11px] text-zinc-400">Completed</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Avg Turnaround</span>
-            <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
-              <FileText className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900">&lt; 24h</span>
-            <span className="text-xs text-emerald-600 font-semibold">98% SLA Met</span>
+        <div className="bg-white p-4 rounded-xl border border-zinc-200">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">Avg Turnaround</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-zinc-900">24h</span>
+            <span className="text-[11px] text-emerald-600 font-medium">96% On Time</span>
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Community Help</span>
-            <div className="p-2 rounded-xl bg-violet-50 text-violet-600">
-              <HelpCircle className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900">3 Posts</span>
-            <span className="text-xs text-indigo-600 font-semibold hover:underline">
-              <Link to="/student/unihelp">Open UniHelp</Link>
-            </span>
+        <div className="bg-white p-4 rounded-xl border border-zinc-200">
+          <span className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider block">Campus UniHelp</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-zinc-900">3 Topics</span>
+            <Link to="/student/unihelp" className="text-[11px] text-zinc-600 hover:text-zinc-900 font-medium underline">
+              Browse
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Grid: Live Staff Status Widget & Quick Action Bar */}
+      {/* Two Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Recent Applications & Live Tracking */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+        {/* Left: Active Request Tracker */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-zinc-200 overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-100 bg-zinc-50/60">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Live Request Tracking</h2>
-              <p className="text-xs text-slate-500">Click any ticket to inspect the approval timeline</p>
+              <h2 className="text-sm font-bold text-zinc-900">Active Requests & Status</h2>
+              <p className="text-[11px] text-zinc-500">Live progress tracking across BMSCE departments</p>
             </div>
             <Link
               to="/student/my-requests"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+              className="text-xs font-semibold text-zinc-700 hover:text-zinc-900 flex items-center gap-1"
             >
-              View all ({myRequests.length})
-              <ArrowRight className="w-3.5 h-3.5" />
+              All ({myRequests.length})
+              <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-zinc-100">
             {myRequests.slice(0, 3).map((req) => (
               <div
                 key={req.id}
                 onClick={() => setSelectedRequest(req)}
-                className="p-4 sm:p-5 hover:bg-slate-50/80 cursor-pointer transition-colors"
+                className="p-4 hover:bg-zinc-50/80 cursor-pointer transition-colors"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                    <span className="font-mono text-[11px] font-bold text-zinc-800 bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-200">
                       {req.ticketNumber}
                     </span>
-                    <h3 className="text-sm font-bold text-slate-800 hover:text-indigo-600 transition-colors">
+                    <h3 className="text-xs sm:text-sm font-semibold text-zinc-900 hover:text-zinc-700">
                       {req.title}
                     </h3>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <PriorityBadge priority={req.priority} />
                     <StatusBadge status={req.status} />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mt-2">
-                  <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 mt-2">
+                  <div className="flex items-center gap-3">
                     <span>🏢 {req.department}</span>
                     <span>👤 {req.assignedStaff}</span>
                   </div>
@@ -176,18 +152,20 @@ export const StudentDashboard = () => {
           </div>
         </div>
 
-        {/* Right 1 Col: Live Staff & Dean Availability Snapshot */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        {/* Right: Live PJ Block & Faculty Presence */}
+        <div className="bg-white rounded-2xl border border-zinc-200 p-5">
+          <div className="flex items-center justify-between mb-3 pb-2 border-b border-zinc-100">
             <div className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-indigo-600" />
-              <h2 className="text-sm font-bold text-slate-900">Dean & Staff In-Office</h2>
+              <UserCheck className="w-4 h-4 text-zinc-700" />
+              <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wide">
+                Faculty & Dean Status
+              </h2>
             </div>
             <Link
               to="/student/availability"
-              className="text-xs font-semibold text-indigo-600 hover:underline"
+              className="text-[11px] font-medium text-zinc-500 hover:text-zinc-900"
             >
-              Full List
+              Directory
             </Link>
           </div>
 
@@ -199,32 +177,33 @@ export const StudentDashboard = () => {
               return (
                 <div
                   key={staff.id}
-                  className="p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors"
+                  className="p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/40 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold text-slate-800">{staff.name}</p>
-                      <p className="text-[11px] text-slate-500">{staff.roleTitle}</p>
+                      <p className="font-semibold text-zinc-900">{staff.name}</p>
+                      <p className="text-[11px] text-zinc-500">{staff.roleTitle}</p>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
                         isAvailable
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                           : isMeeting
-                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                          : 'bg-rose-100 text-rose-800 border border-rose-200'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-rose-50 text-rose-800 border border-rose-200'
                       }`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-600' : isMeeting ? 'bg-amber-600' : 'bg-rose-600'}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : isMeeting ? 'bg-amber-500' : 'bg-rose-500'}`} />
                       {staff.status}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 mt-2 italic bg-white p-1.5 rounded border border-slate-100">
+
+                  <p className="text-[11px] text-zinc-600 mt-2 italic bg-white p-2 rounded border border-zinc-100">
                     "{staff.statusNote}"
                   </p>
-                  <div className="mt-2 text-[10px] text-slate-400 flex items-center justify-between">
+                  <div className="mt-2 text-[10px] text-zinc-400 flex items-center justify-between">
                     <span>📍 {staff.location}</span>
-                    <span>Updated {staff.lastUpdated}</span>
+                    <span>{staff.lastUpdated}</span>
                   </div>
                 </div>
               );
@@ -238,13 +217,15 @@ export const StudentDashboard = () => {
         <Modal
           isOpen={Boolean(selectedRequest)}
           onClose={() => setSelectedRequest(null)}
-          title={`Ticket Details — ${selectedRequest.ticketNumber}`}
+          title={`Ticket Audit: ${selectedRequest.ticketNumber}`}
         >
-          <div className="space-y-5">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-100">
               <div>
-                <h4 className="text-base font-bold text-slate-900">{selectedRequest.title}</h4>
-                <p className="text-xs text-slate-500 mt-0.5">Department: {selectedRequest.department} | Assigned to: {selectedRequest.assignedStaff}</p>
+                <h4 className="text-sm font-bold text-zinc-900">{selectedRequest.title}</h4>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Department: {selectedRequest.department} | Assigned: {selectedRequest.assignedStaff}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 <PriorityBadge priority={selectedRequest.priority} />
@@ -252,53 +233,34 @@ export const StudentDashboard = () => {
               </div>
             </div>
 
-            {/* Description */}
             <div>
-              <span className="text-xs font-bold uppercase text-slate-400">Request Reason</span>
-              <p className="text-sm text-slate-700 mt-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span className="text-[10px] font-bold uppercase text-zinc-400">Statement</span>
+              <p className="text-xs text-zinc-700 mt-1 bg-zinc-50 p-3 rounded-lg border border-zinc-200">
                 {selectedRequest.description}
               </p>
             </div>
 
-            {/* Attached Files */}
-            {selectedRequest.attachedFiles && selectedRequest.attachedFiles.length > 0 && (
-              <div>
-                <span className="text-xs font-bold uppercase text-slate-400">Attached Documents</span>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {selectedRequest.attachedFiles.map((file, idx) => (
-                    <div key={idx} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-medium">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>{file.name}</span>
-                      <span className="text-indigo-400 text-[10px]">({file.size})</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Staff Comments */}
             {selectedRequest.staffComments && (
-              <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
-                <span className="text-xs font-bold text-emerald-800">Official Staff Remarks</span>
-                <p className="text-xs text-emerald-700 mt-0.5">{selectedRequest.staffComments}</p>
+              <div className="bg-emerald-50/70 border border-emerald-200 p-3 rounded-lg text-xs">
+                <span className="font-bold text-emerald-900">BMSCE Official Feedback</span>
+                <p className="text-emerald-800 mt-0.5">{selectedRequest.staffComments}</p>
               </div>
             )}
 
-            {/* Stepper Timeline */}
             <div>
-              <span className="text-xs font-bold uppercase text-slate-400 block mb-3">Live Progress Timeline</span>
-              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-indigo-100">
+              <span className="text-[10px] font-bold uppercase text-zinc-400 block mb-2">Live Timeline</span>
+              <div className="relative pl-5 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-200">
                 {selectedRequest.timeline.map((step, idx) => (
-                  <div key={idx} className="relative">
-                    <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center ring-4 ring-white shadow-xs">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                  <div key={idx} className="relative text-xs">
+                    <div className="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-zinc-900 text-white flex items-center justify-center ring-4 ring-white">
+                      <CheckCircle2 className="w-2.5 h-2.5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-800">{step.status}</span>
-                        <span className="text-[10px] text-slate-400">{step.time}</span>
+                        <span className="font-semibold text-zinc-800">{step.status}</span>
+                        <span className="text-[10px] text-zinc-400">{step.time}</span>
                       </div>
-                      <p className="text-xs text-slate-600 mt-0.5">{step.note}</p>
+                      <p className="text-zinc-600 mt-0.5 text-[11px]">{step.note}</p>
                     </div>
                   </div>
                 ))}
