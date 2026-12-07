@@ -23,3 +23,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.env
+logins.csv
+*.xlsx
+server/setup-sectionr.js
+server/keepcluster.js
+server/keepsection.js
